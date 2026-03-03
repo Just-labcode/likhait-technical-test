@@ -6,7 +6,9 @@ WORKDIR /app
 COPY package*.json ./
 
 # Install dependencies
-RUN npm install
+# ERROR Frontend rollup missing
+# Added RUN rm -f package-lock.json && npm install and delete local node_modules
+RUN rm -f package-lock.json && npm install
 
 # Copy the rest of the application
 COPY . .

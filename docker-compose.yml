@@ -28,10 +28,12 @@ services:
         ]
       interval: 10s
       timeout: 5s
-      retries: 5
+      retries: 15
+      start_period: 60s
     networks:
       - expense_network
-
+# Error: Container expense_system_db is unhealthy
+# Fix: Increased health check retries from 5 to 15 and added start_period: 60s
   backend:
     build:
       context: ./backend
@@ -52,12 +54,14 @@ services:
     volumes:
       - ./backend:/rails
       - backend_gems:/usr/local/bundle
+    #Error: Rails Command not found
+    #Use bundle exec instead of plain rails
     command: >
       sh -c "
         bundle install &&
-        rails db:migrate &&
-        rails db:seed &&
-        rails server -b 0.0.0.0
+        bundle exec rails db:migrate &&
+        bundle exec rails db:seed &&
+        bundle exec rails server -b 0.0.0.0
       "
     networks:
       - expense_network
